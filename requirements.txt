@@ -1,1 +1,4 @@
-Flask\npython-dotenv\nrequests\ngunicorn\n
+Flask
+python-dotenv
+requests
+gunicorn
