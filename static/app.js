@@ -1,0 +1,3 @@
+const form=document.getElementById("chat-form"),input=document.getElementById("message"),chat=document.getElementById("chat");
+function bubble(text,kind){const el=document.createElement("div");el.className="bubble "+kind;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;}
+form.addEventListener("submit",async e=>{e.preventDefault();const message=input.value.trim();if(!message)return;bubble(message,"user");input.value="";try{const r=await fetch("/api/demo-chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})});const d=await r.json();bubble(d.reply||d.error||"Something went wrong.","bot");}catch{bubble("Unable to contact the demo server. Try again.","bot");}});
