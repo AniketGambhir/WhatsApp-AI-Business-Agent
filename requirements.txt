@@ -1,0 +1,1 @@
+Flask\npython-dotenv\nrequests\ngunicorn\n
