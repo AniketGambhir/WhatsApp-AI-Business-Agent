@@ -1,0 +1,12 @@
+const $=id=>document.getElementById(id),key=$("access-key");
+key.value=sessionStorage.getItem("reminderKey")||"";
+const pad=n=>String(n).padStart(2,"0");
+function dt(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes())}
+$("scheduled-at").min=dt(new Date(Date.now()+60000));
+const headers=()=>({"Content-Type":"application/json","X-Dashboard-Key":key.value.trim()});
+function msg(t,c=""){const e=$("feedback");e.textContent=t;e.className="feedback "+c}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function load(){if(!key.value.trim()){msg("Enter your dashboard access key.","error");return}sessionStorage.setItem("reminderKey",key.value.trim());const box=$("reminders");box.innerHTML='<div class="empty">Loading…</div>';try{const r=await fetch("/api/reminders",{headers:headers()}),d=await r.json();if(!r.ok)throw Error(d.error);if(!d.reminders.length){box.innerHTML='<div class="empty">No reminders yet. Create your first one.</div>';return}box.innerHTML=d.reminders.map(x=>'<article class="reminder"><div class="reminder-top"><span class="status '+esc(x.status)+'">'+esc(x.status)+'</span><time>'+esc(new Date(x.scheduled_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}))+'</time></div><p>'+esc(x.message)+'</p><div class="reminder-bottom"><span>+ '+esc(x.phone)+'</span>'+(x.status==="pending"?'<button class="cancel" data-id="'+x.id+'">Cancel</button>':'')+(x.error?'<small class="error-text">'+esc(x.error)+'</small>':'')+'</div></article>').join("");box.querySelectorAll(".cancel").forEach(b=>b.onclick=()=>cancel(b.dataset.id))}catch(e){box.innerHTML='<div class="empty error-text">'+esc(e.message)+'</div>'}}
+async function cancel(id){try{const r=await fetch("/api/reminders/"+id+"/cancel",{method:"POST",headers:headers()}),d=await r.json();if(!r.ok)throw Error(d.error);await load()}catch(e){msg(e.message,"error")}}
+$("reminder-form").onsubmit=async e=>{e.preventDefault();msg("Saving reminder…");try{const r=await fetch("/api/reminders",{method:"POST",headers:headers(),body:JSON.stringify({phone:$("phone").value,message:$("message").value,scheduled_at:$("scheduled-at").value})}),d=await r.json();if(!r.ok)throw Error(d.error);msg("Reminder saved. Delivery depends on Meta API setup and Render availability.","success");$("message").value="";await load()}catch(e){msg(e.message,"error")}};
+$("refresh").onclick=load;if(key.value)load();
