@@ -40,6 +40,10 @@ scheduler.start()
 
 @app.get("/")
 def home():
+    return render_template("reminders.html")
+
+@app.get("/business-demo")
+def business_demo():
     return render_template("index.html")
 
 @app.get("/reminders")
